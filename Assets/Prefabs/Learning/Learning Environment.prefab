@@ -212,7 +212,9 @@ MonoBehaviour:
   ai: {fileID: 6157991091388470383}
   player: {fileID: 6256938699650832980}
   levelManager: {fileID: 1566710100003179932}
+  countdownText: {fileID: 0}
   startRaceAutomatically: 1
+  isCountdown: 1
   currentLevel: 1
 --- !u!1 &2007880677385015566
 GameObject:
@@ -715,7 +717,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_BrainParameters:
-    VectorObservationSize: 22
+    VectorObservationSize: 24
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
@@ -762,7 +764,7 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
-  progressReward: 0.005
+  progressReward: 0
   stepPenalty: -0.001
   goalReward: 1
   losePenalty: -1
@@ -785,7 +787,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c137ea6351c09044a6743dd170734be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  eyeLength: 5
+  eyeLength: 7
   groundRayLength: 2
   groundRayForwardOffset: 0.5
   groundRaySideOffset: 0.2
@@ -816,7 +818,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a5c9d521e5ef4759a8246a07d52221e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DecisionPeriod: 5
+  DecisionPeriod: 4
   DecisionStep: 0
   TakeActionsBetweenDecisions: 1
 --- !u!1 &3113409151295401999
@@ -1101,8 +1103,6 @@ MonoBehaviour:
   - {fileID: 1341303077421941702, guid: c0387b0bb622fcb4a9a8eaae139d54bd, type: 3}
   - {fileID: 1341303077421941702, guid: dc5e4a9b30f744b4db315c4739cc9a62, type: 3}
   - {fileID: 1341303077421941702, guid: 91cd96ef802e2ac4e80a2c2359544c4e, type: 3}
-  - {fileID: 1324994111280992336, guid: 49e50ad3abab404438d96986ff0442ac, type: 3}
-  - {fileID: 1324994111280992336, guid: 74a87a942cb90e24eb9f8d3f470ae83e, type: 3}
   levelSpawnPoint: {fileID: 3372991968365880891}
   raceManager: {fileID: 7480084581934874553}
   background: {fileID: 5117501834194408542}
