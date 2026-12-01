@@ -1,7 +1,7 @@
-
 using System.Collections;
 using UnityEngine;
 using TMPro;
+using UnityEngine.InputSystem;
 
 public class RaceManager : MonoBehaviour
 {
@@ -12,7 +12,7 @@ public class RaceManager : MonoBehaviour
     [SerializeField] private TMP_Text countdownText;
 
     [Header("Settings")]
-    [SerializeField] private bool startRaceAutomatically = true;
+    [SerializeField] private bool startRaceAutomatically = false;
     [SerializeField] private bool isCountdown = true;
 
     [Header("Level")]
@@ -30,7 +30,6 @@ public class RaceManager : MonoBehaviour
 
     private float aiTime;
     private float playerTime;
-
     private float bestAITime = Mathf.Infinity;
 
     private Rigidbody2D playerRb;
@@ -47,15 +46,32 @@ public class RaceManager : MonoBehaviour
         if (player != null) playerRb = player.GetComponent<Rigidbody2D>();
         if (ai != null) aiRb = ai.GetComponent<Rigidbody2D>();
 
-        if (countdownText != null) countdownText.gameObject.SetActive(false);
+        countdownText.text = "Press [Space] to Start";
+        countdownText.gameObject.SetActive(true);
+        countdownText.fontSize = 100;
 
-        if (startRaceAutomatically) StartRace();
+        if (startRaceAutomatically)
+        {
+            StartRace();
+        }
+        else
+        {
+            raceFinished = true;
+            FreezeCharacters();
+        }
+    }
+
+    private void Update()
+    {
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            StartRace();
+        }
     }
 
     // ============================================================
     // START RACE
     // ============================================================
-
     public void StartRace()
     {
         StopCountdown();
@@ -70,7 +86,8 @@ public class RaceManager : MonoBehaviour
 
         ResetPlayer();
 
-        if (ai != null) ai.ResetAgentPosition();
+        if (ai != null)
+            ai.ResetAgentPosition();
 
         if (isCountdown)
         {
@@ -87,22 +104,26 @@ public class RaceManager : MonoBehaviour
 
     private IEnumerator CountdownRoutine()
     {
-        if (countdownText != null) countdownText.gameObject.SetActive(true);
+        if (countdownText != null)
+        {
+            countdownText.fontSize = 250;
+            countdownText.gameObject.SetActive(true);
+        }
 
         for (int i = 3; i > 0; i--)
         {
-            if (countdownText != null) countdownText.text = i.ToString();
+            countdownText.text = i.ToString();
 
             yield return new WaitForSeconds(1f);
         }
 
-        if (countdownText != null) countdownText.text = "GO!";
+        countdownText.text = "GO!";
 
         BeginRace();
 
         yield return new WaitForSeconds(0.5f);
 
-        if (countdownText != null) countdownText.gameObject.SetActive(false);
+        countdownText.gameObject.SetActive(false);
 
         countdownCoroutine = null;
     }
@@ -115,7 +136,7 @@ public class RaceManager : MonoBehaviour
             countdownCoroutine = null;
         }
 
-        if (countdownText != null) countdownText.gameObject.SetActive(false);
+        //countdownText.gameObject.SetActive(false);
     }
 
     private void BeginRace()
@@ -124,7 +145,6 @@ public class RaceManager : MonoBehaviour
 
         raceFinished = false;
         raceReady = true;
-
         raceStartTime = Time.time;
 
         Debug.Log("GO! RACE STARTED!");
@@ -133,7 +153,6 @@ public class RaceManager : MonoBehaviour
     // ============================================================
     // FREEZE / UNFREEZE
     // ============================================================
-
     private void FreezeCharacters()
     {
         if (charactersFrozen) return;
@@ -179,7 +198,6 @@ public class RaceManager : MonoBehaviour
     // ============================================================
     // PLAYER RESET
     // ============================================================
-
     private void ResetPlayer()
     {
         if (player == null) return;
@@ -193,11 +211,10 @@ public class RaceManager : MonoBehaviour
         }
 
         Transform startPosition = GetCurrentStartPosition();
-
-        if (startPosition != null) player.position = startPosition.position;
+        if (startPosition != null)
+            player.position = startPosition.position;
 
         Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
-
         if (rb != null)
         {
             rb.linearVelocity = Vector2.zero;
@@ -208,32 +225,26 @@ public class RaceManager : MonoBehaviour
     // ============================================================
     // LEVEL REFERENCES
     // ============================================================
-
     public Transform GetCurrentStartPosition()
     {
         if (levelManager == null) return null;
-
         return levelManager.GetCurrentStartPosition();
     }
 
     public Transform GetCurrentGoal()
     {
         if (levelManager == null) return null;
-
         return levelManager.GetCurrentGoal();
     }
 
     // ============================================================
     // RESET BEFORE NEW ROOM
     // ============================================================
-
     public void PrepareForNewRoom()
     {
         StopCountdown();
-
         raceReady = false;
         raceFinished = true;
-
         FreezeCharacters();
 
         Debug.Log("PREPARING NEW ROOM");
@@ -242,16 +253,29 @@ public class RaceManager : MonoBehaviour
     // ============================================================
     // NEW EPISODE RESET
     // ============================================================
-
     public void ResetForNewEpisode()
     {
-        StartRace();
+        countdownText.text = "Press [Space] to Start";
+        countdownText.gameObject.SetActive(true);
+        countdownText.fontSize = 100;
+
+        StopCountdown();
+        raceFinished = true;
+        raceReady = false;
+
+        ResetPlayer();
+
+        if (ai != null)
+        {
+            ai.ResetAgentPosition();
+        }
+
+        FreezeCharacters();
     }
 
     // ============================================================
     // FINISH
     // ============================================================
-
     public void PlayerFinished()
     {
         if (!raceReady || raceFinished) return;
@@ -260,12 +284,9 @@ public class RaceManager : MonoBehaviour
         raceReady = false;
 
         playerWins++;
-
         playerTime = Time.time - raceStartTime;
 
-        Debug.Log("PLAYER WON - AI LOSES!");
-
-        if (ai != null) ai.PlayerWon();
+        ai.PlayerWon();
     }
 
     public void AIFinished()
@@ -276,28 +297,25 @@ public class RaceManager : MonoBehaviour
         raceReady = false;
 
         aiWins++;
-
         aiTime = Time.time - raceStartTime;
 
-        if (aiTime < bestAITime) bestAITime = aiTime;
+        if (aiTime < bestAITime)
+            bestAITime = aiTime;
 
         Debug.Log("AI WON!");
 
-        if (ai != null) ai.ReachedGoal();
+        ai.ReachedGoal();
     }
 
     // ============================================================
     // DEATH
     // ============================================================
-
     public void PlayerDied()
     {
         if (raceFinished) return;
 
         playerDeaths++;
-
         Debug.Log("PLAYER DIED - RESETTING");
-
         ResetPlayer();
     }
 
@@ -306,20 +324,17 @@ public class RaceManager : MonoBehaviour
         if (raceFinished) return;
 
         aiDeaths++;
-
         Debug.Log("AI DIED - RESETTING POSITION");
 
-        if (ai != null) ai.ResetAgentPosition();
+        ai.ResetAgentPosition();
     }
 
     // ============================================================
     // GETTERS
     // ============================================================
-
     public float GetCurrentRaceTime()
     {
         if (raceFinished) return 0f;
-
         return Time.time - raceStartTime;
     }
 

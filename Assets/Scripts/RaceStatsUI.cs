@@ -21,95 +21,44 @@ public class RaceStatsUI : MonoBehaviour
     private void Update()
     {
         updateTimer -= Time.deltaTime;
-
         if (updateTimer > 0f)
         {
             return;
         }
 
         updateTimer = updateInterval;
-
         UpdateStats();
     }
 
     private void UpdateStats()
     {
-        if (raceManager == null ||
-            ai == null ||
-            statsText == null)
+        if (raceManager == null || ai == null || statsText == null)
         {
             return;
         }
 
         if (!isDebugMode)
         {
-            statsText.text =
-                "AI Wins:       " +
-                raceManager.GetAIWins() + "\n" +
-
-                "Player Wins:   " +
-                raceManager.GetPlayerWins() + "\n";
-
+            statsText.text = $"AI Wins: {raceManager.GetAIWins()} | Player Wins: {raceManager.GetPlayerWins()}";
             return;
         }
 
-        float currentTime =
-            raceManager.GetCurrentRaceTime();
-
-        float bestTime =
-            raceManager.GetBestAITime();
-
-        string bestTimeText;
-
-        if (float.IsInfinity(bestTime))
-        {
-            bestTimeText = "--";
-        }
-        else
-        {
-            bestTimeText =
-                bestTime.ToString("F2") + "s";
-        }
+        float currentTime = raceManager.GetCurrentRaceTime();
+        float bestTime = raceManager.GetBestAITime();
+        string bestTimeText = float.IsInfinity(bestTime) ? "--" : $"{bestTime:F2}s";
 
         // This is the AI's episode step count.
         // It should reset when the episode resets.
-        int trainingSteps =
-            ai.StepCount;
+        int trainingSteps = ai.StepCount;
 
         statsText.text =
-            "AI TRAINING\n" +
-            "────────────────────\n" +
-            "Level:           " +
-            raceManager.GetCurrentLevel() + "\n" +
-
-            "Episode:         " +
-            ai.currentEpisode + "\n" +
-
-            "Training Steps:  " +
-            trainingSteps + "\n" +
-
-            "Attempts:        " +
-            raceManager.GetAttempts() + "\n\n" +
-
-            "AI Reward:       " +
-            ai.cumulativeReward.ToString("F3") + "\n" +
-
-            "AI Wins:         " +
-            raceManager.GetAIWins() + "\n" +
-
-            "Player Wins:     " +
-            raceManager.GetPlayerWins() + "\n\n" +
-
-            "AI Deaths:       " +
-            raceManager.GetAIDeaths() + "\n" +
-
-            "Player Deaths:   " +
-            raceManager.GetPlayerDeaths() + "\n\n" +
-
-            "Race Time:       " +
-            currentTime.ToString("F2") + "s\n" +
-
-            "Best AI Time:    " +
-            bestTimeText;
+            $"Lvl: {raceManager.GetCurrentLevel()} | " +
+            $"Ep: {ai.currentEpisode} | " +
+            $"Steps: {trainingSteps} | " +
+            $"Att: {raceManager.GetAttempts()} | " +
+            $"Reward: {ai.cumulativeReward:F3} | " +
+            $"Wins (AI/P): {raceManager.GetAIWins()}/{raceManager.GetPlayerWins()} | " +
+            $"Deaths (AI/P): {raceManager.GetAIDeaths()}/{raceManager.GetPlayerDeaths()} | " +
+            $"Time: {currentTime:F2}s (Best: {bestTimeText})";
     }
 }
